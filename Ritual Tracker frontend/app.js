@@ -9,8 +9,8 @@ const io = ("IntersectionObserver" in window) ? new IntersectionObserver(es => e
   vstate.set(id, ns);
   el.classList.remove("in", "out-up", "out-down"); el.classList.add(ns);
 }), {threshold: 0, rootMargin: "0px 0px -8% 0px"}) : null;
-const quotes = ["Small steps every day lead to big summits.","Show up today. Future you is watching.","Motivation starts it. Habits finish it.","One star at a time.","Progress, not perfection.","Your streak is a promise you keep to yourself.","Make today count, then do it again."];
-const tips = ["Small steps, big results.","Show up today.","Consistency beats intensity.","One more star to earn.","Building momentum..."];
+const quotes = ["Small steps add up.","Show up today.","Start small and keep going.","One mark at a time.","Progress beats perfection.","A streak is a record of days you showed up.","Do the next small thing."];
+const tips = ["Small steps add up.","Start with the easy one.","Consistency beats intensity.","Mark it when it is done.","Keep it short and specific."];
 function setQuote(){
   const n = new Date(), day = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
   document.getElementById("quote").textContent = quotes[day % quotes.length];
@@ -18,7 +18,7 @@ function setQuote(){
 const DEFAULT_PREFS = {theme: "system", user: null, font: "inter", size: "m", accent: "blue", sound: true, haptics: true, remind: false, nview: "list"};
 let prefs = Object.assign({}, DEFAULT_PREFS);
 
-const API_URL = "https://ritual-s-tracker.onrender.com/api/rituals";
+const API_URL = "https://ritual-tracker-backend.onrender.com/api/rituals";
 function rd(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function wr(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function savePrefs(){ wr(PREF, prefs); }
@@ -360,11 +360,11 @@ function habitEditor(id, preset){
 
 function celebrate(){   // shown only when everything due today is done
   const top = Math.max(0, ...habits.map(h => stats(h).cur));
-  openModal('<div style="text-align:center"><div class="big">★</div><h3>Everything done today. Nice.</h3><p></p><button class="btn" id="cok">Close</button></div>', (m, close) => {
+  openModal('<div style="text-align:center"><div class="big">★</div><h3>All done for today</h3><p></p><button class="btn" id="cok">Close</button></div>', (m, close) => {
     m.querySelector("p").textContent = top >= 3 ? top + " in a row on your longest current streak." : "That is everything due today.";
     m.querySelector("#cok").addEventListener("click", close); m.querySelector("#cok").focus();
   });
-  fx("win"); confetti();
+  fx("win");
 }
 
 function renderWeekRow(tk){
@@ -413,7 +413,7 @@ function render(){
   moveSky(wk.pct);
   document.getElementById("count").textContent = td.done + " of " + td.due;
   document.getElementById("remain").textContent = !habits.length ? "Start with one." : !td.due ? "Nothing due today."
-    : !left ? "Everything done today. Nice." : left + (left === 1 ? " habit left." : " habits left.");
+    : !left ? "All done for today." : left + (left === 1 ? " habit left." : " habits left.");
   document.getElementById("st1").textContent = best;
   document.getElementById("st2").textContent = weekDone;
   const xp = xpTotal();
@@ -440,7 +440,7 @@ function render(){
     const el = document.createElement("div");
     el.className = "habit" + (done ? " done" : "") + (h.id === dropId ? " drop" : "") + " " + (vstate.get(String(h.id)) || "out-down");
     el.dataset.hid = h.id;
-    const sk = st.cur ? '<span class="streak">🔥 ' + st.cur + (st.unit === "week" ? "-week" : "-day") + ' streak' + (st.best > st.cur ? " · best " + st.best : "") + '</span>'
+    const sk = st.cur ? '<span class="streak">' + st.cur + (st.unit === "week" ? "-week" : "-day") + ' streak' + (st.best > st.cur ? " · best " + st.best : "") + '</span>'
       : st.best ? '<span class="streak">Best ' + st.best + (st.unit === "week" ? " wk" : " d") + '</span>' : "";
     let week = "";
     for (let i = 0; i < 7; i++) {
@@ -457,7 +457,7 @@ function render(){
       '<div class="nm"><span class="name"></span>' + (meta ? '<small class="pv">' + meta + '</small>' : "") +
       (meas ? '<span class="pbar"><i style="width:' + Math.min(100, v / t * 100) + '%"></i></span>' : "") + '<span class="tw" aria-hidden="true"></span></div>' +
       (done ? '<span class="tick' + (popKey === h.id + "|" + tk ? " pop" : "") + '" role="img" aria-label="Completed today">✓</span>' : "") +
-      '<button class="del" data-note="' + h.id + '" aria-label="Notes for ' + nm + '">' + (h.notes && h.notes[tk] ? "📝" : "🗒") + '</button>' +
+      '<button class="del" data-note="' + h.id + '" aria-label="Notes for ' + nm + '">' + "Note" + '</button>' +
       '<button class="del" data-edit="' + h.id + '" aria-label="Edit ' + nm + '">✎</button>' +
       '<button class="del" data-del="' + h.id + '" aria-label="Delete ' + nm + '">✕</button></div><div class="week">' + week + '</div>' + catRow(h, sk);
     el.querySelector(".name").textContent = h.name;
@@ -469,8 +469,8 @@ function render(){
   popKey = ""; dropId = 0;
 }
 
-/* ---------- congrats + confetti ---------- */
-const LVL_MSG = ["Every level is proof that showing up works.","You are not the same person who started. Keep climbing.","Small stars build a big sky. Rise again tomorrow.","Discipline is quietly becoming your superpower.","Look how far you have come. The summit is closer than ever.","Consistency made you unstoppable. Do not stop now."];
+/* ---------- congrats ---------- */
+const LVL_MSG = ["Each level is a record of days you showed up.","Your routine is getting easier to keep.","Small marks add up to a clear pattern.","Keep the same routine going.","Look how much you have logged.","Consistency is doing most of the work."];
 function levelUp(n){   // n = the level just reached; the level just completed is n - 1
   const done = n - 1, msg = LVL_MSG[(done - 1) % LVL_MSG.length];
   const ov = document.createElement("div"); ov.className = "overlay lv";
@@ -491,20 +491,7 @@ function levelUp(n){   // n = the level just reached; the level just completed i
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
   document.addEventListener("keydown", esc);
   document.body.appendChild(ov); ov.querySelector("button").focus();
-  fx("level"); confetti(); auto = setTimeout(close, 6500);
-}
-function confetti(){
-  const box = document.createElement("div"); box.className = "confetti";
-  const cols = ["#ffc83d","#3d8bff","#ff5d8f","#2bd4a0","#ff8a3d","#b58cff"];
-  for (let i = 0; i < 80; i++) {
-    const p = document.createElement("i");
-    p.style.cssText = "left:" + Math.random()*100 + "%;background:" + cols[i % cols.length] +
-      ";width:" + (6 + Math.random()*6) + "px;height:" + (10 + Math.random()*8) +
-      "px;animation-duration:" + (2.4 + Math.random()*2) + "s;animation-delay:" + Math.random()*.8 +
-      "s;--dx:" + (Math.random()*160 - 80) + "px;--r:" + (360 + Math.random()*720) + "deg";
-    box.appendChild(p);
-  }
-  document.body.appendChild(box); setTimeout(() => box.remove(), 5400);
+  fx("level"); auto = setTimeout(close, 6500);
 }
 
 /* ---------- settings ---------- */
@@ -528,16 +515,16 @@ const FONTS = {inter: ["Inter", '"Inter",system-ui,sans-serif'], serif: ["Serif"
 const SIZES = {s: ["Small", "14.5px"], m: ["Medium", "16px"], l: ["Large", "18px"]};
 const ACCENTS = {blue: ["Blue", null], violet: ["Violet", ["#8b5cf6", "#7c3aed"]], teal: ["Teal", ["#14b8a6", "#0d9488"]], rose: ["Rose", ["#f43f5e", "#e11d48"]]};
 const CATS = {
-  Fitness: {k: /workout|gym|run|exercise|walk|yoga|cardio|pushup|train/i, e: "💪", subs: ["Chest","Back","Legs","Arms","Cardio","Abs"]},
-  Learning: {k: /study|read|learn|course|class|revise|practice/i, e: "📚", subs: ["Reading","Notes","Practice","Revision"]},
-  Health: {k: /water|sleep|eat|diet|meal|protein|meditat|vitamin/i, e: "🥗", subs: ["Water","Sleep","Meals","Mindfulness"]},
-  Work: {k: /code|project|work|task|email|assign|interview/i, e: "💼", subs: ["Coding","Meetings","Planning","Review"]},
-  General: {k: /./, e: "✨", subs: ["Morning","Afternoon","Evening"]}
+  Fitness: {k: /workout|gym|run|exercise|walk|yoga|cardio|pushup|train/i, subs: ["Chest","Back","Legs","Arms","Cardio","Abs"]},
+  Learning: {k: /study|read|learn|course|class|revise|practice/i, subs: ["Reading","Notes","Practice","Revision"]},
+  Health: {k: /water|sleep|eat|diet|meal|protein|meditat|vitamin/i, subs: ["Water","Sleep","Meals","Mindfulness"]},
+  Work: {k: /code|project|work|task|email|assign|interview/i, subs: ["Coding","Meetings","Planning","Review"]},
+  General: {k: /./, subs: ["Morning","Afternoon","Evening"]}
 };
 function catOf(n){ for (const c in CATS) if (CATS[c].k.test(n)) return c; return "General"; }
 function catRow(h, badge){
   const c = h.cat || catOf(h.name), C = CATS[c], open = openCat === h.id;
-  let r = '<div class="catrow"><button class="chip" data-cat="' + h.id + '" aria-expanded="' + open + '">' + C.e + " " + c + (h.sub ? " · " + h.sub : "") + (open ? " ▴" : " ▾") + '</button>' + (badge || "") + '</div>';
+  let r = '<div class="catrow"><button class="chip" data-cat="' + h.id + '" aria-expanded="' + open + '">' + c + (h.sub ? " · " + h.sub : "") + (open ? " ▴" : " ▾") + '</button>' + (badge || "") + '</div>';
   if (open) {
     r += '<div class="subs open">';
     C.subs.forEach((x, i) => { r += '<button class="sub' + (h.sub === x ? " on" : "") + '" data-sub="' + h.id + '" data-v="' + x + '" style="--d:' + (i * .12) + 's"><span class="ty" style="--n:' + x.length + '">' + x + '</span></button>'; });
@@ -683,7 +670,7 @@ function renderNotes(anim){
     const c = document.createElement("div");
     c.className = "ncard" + (anim ? " enter" : ""); c.dataset.id = n.id;
     if (anim) c.style.animationDelay = (i * .05) + "s";
-    c.innerHTML = '<div class="nh"><button class="ntick' + (n.done ? " on" : "") + '" data-ntick="' + n.id + '" aria-label="' + (n.done ? "Mark as not done" : "Mark as done") + '">✓</button><b class="nt"></b><button class="pin' + (n.pin ? " on" : "") + '" data-pin="' + n.id + '" aria-label="Pin note">📌</button></div><p class="np"></p><span class="nd"></span>';
+    c.innerHTML = '<div class="nh"><button class="ntick' + (n.done ? " on" : "") + '" data-ntick="' + n.id + '" aria-label="' + (n.done ? "Mark as not done" : "Mark as done") + '">✓</button><b class="nt"></b><button class="pin' + (n.pin ? " on" : "") + '" data-pin="' + n.id + '" aria-label="Pin note">Pin</button></div><p class="np"></p><span class="nd"></span>';
     c.querySelector(".nt").textContent = n.title || "Untitled ritual";
     c.querySelector(".np").textContent = n.text.slice(0, 160);
     c.querySelector(".nd").textContent = (n.done ? "✓ Done · " : "") + new Date(n.updated).toLocaleDateString(undefined, {day: "numeric", month: "short"});
